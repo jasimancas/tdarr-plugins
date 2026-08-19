@@ -1,19 +1,19 @@
 /* eslint-disable */
 const details = () => {
   return {
-    id: "Tdarr_Plugin_JADE_AC3_First_Audio_Stream",
+    id: "Tdarr_Plugin_JASimancas_EAC3_First_Audio_Stream",
     Stage: "Pre-processing",
-    Name: "JADE - Specify language + AC3 Audio first Stream",
+    Name: "JASimancas - Specify language + EAC3 Audio first Stream",
     Type: "Audio",
     Operation: "Move",
     Description: `Specify a language tag for Tdarr to try and put as 1st audio track  \n\n`,
-    Version: "1.00",
+    Version: "2.0",
     Tags: "pre-processing,audio only,ffmpeg,configurable",
     Inputs: [
       {
         name: "preferred_language",
-        type:'string',
-        defaultValue:'spa',
+        type: 'string',
+        defaultValue: 'spa',
         inputUI: {
           type: 'text',
         },
@@ -43,8 +43,8 @@ const details = () => {
 
 // eslint-disable-next-line no-unused-vars
 const plugin = (file, librarySettings, inputs, otherArguments) => {
-    
-    const lib = require('../methods/lib')();
+
+  const lib = require('../methods/lib')();
   // eslint-disable-next-line no-unused-vars,no-param-reassign
   inputs = lib.loadDefaultValues(inputs, details);
   //Must return this object
@@ -74,7 +74,7 @@ const plugin = (file, librarySettings, inputs, otherArguments) => {
   var audioInLang = file.ffProbeData.streams.filter((stream) => {
     if (
       stream.codec_type.toLowerCase() == "audio" &&
-      stream.codec_name.toLowerCase() == "ac3" &&
+      stream.codec_name.toLowerCase() == "eac3" &&
       stream.tags &&
       stream.tags.language &&
       inputs.preferred_language.includes(stream.tags.language.toLowerCase())

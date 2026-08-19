@@ -1,13 +1,13 @@
 function details() {
     return {
-        id: 'Tdarr_Plugin_JADE_Audio_to_EAC3',
+        id: 'Tdarr_Plugin_JASimancas_Audio_to_EAC3',
         Stage: 'Pre-processing',
-        Name: 'JADE - Audio to eac3',
+        Name: 'JASimancas - Audio to eac3',
         Type: 'Audio',
         Operation: 'Transcode',
         Description: 'This plugin convert audios to eac3 \n\n',
-        Version: '1.0',
-        Tags: '',
+        Version: '2.0',
+        Tags: 'pre-processing,ffmpeg,audio only',
     };
 }
 
@@ -40,7 +40,8 @@ function plugin(file, librarySettings, inputs) {
     //Streams de audio
     for (let i = 0; i < file.ffProbeData.streams.length; i++) {
         if (file.ffProbeData.streams[i].codec_type.toLowerCase() === 'audio') {
-            response.infoLog += `Track: ${i} - Index: ${file.ffProbeData.streams[i].index} - Codec: ${file.ffProbeData.streams[i].codec_name} (Channels: ${file.ffProbeData.streams[i].channels}) - Language = ${file.ffProbeData.streams[i].tags.language} \n`;
+            const language = (file.ffProbeData.streams[i].tags && file.ffProbeData.streams[i].tags.language) || 'und';
+            response.infoLog += `Track: ${i} - Index: ${file.ffProbeData.streams[i].index} - Codec: ${file.ffProbeData.streams[i].codec_name} (Channels: ${file.ffProbeData.streams[i].channels}) - Language = ${language} \n`;
             audios += 1;
         }
     }
@@ -119,14 +120,14 @@ function plugin(file, librarySettings, inputs) {
                                 response.infoLog += `Convert audio trakt ${file.ffProbeData.streams[i].index} from ${file.ffProbeData.streams[i].codec_name} ${(parseInt(file.ffProbeData.streams[i].bit_rate)) / 1000}k to eac3 128k \n`
                                 convert = true
                             }
-                            else if ((parseInt(file.ffProbeData.streams[i].tags['BPS']) > 159000)
-                                && (parseInt(file.ffProbeData.streams[i].tags['BPS']) < 191000)) {
+                            else if ((parseInt(file.ffProbeData.streams[i].bit_rate) > 159000)
+                                && (parseInt(file.ffProbeData.streams[i].bit_rate) < 191000)) {
                                 ffmpegCommandInsert += `-b:a:${audioI} 160k `
                                 response.infoLog += `Convert audio trakt ${file.ffProbeData.streams[i].index} from ${file.ffProbeData.streams[i].codec_name} ${(parseInt(file.ffProbeData.streams[i].bit_rate)) / 1000}k to eac3 160k \n`
                                 convert = true
                             }
-                            else if ((parseInt(file.ffProbeData.streams[i].tags['BPS']) > 191000)
-                                && (parseInt(file.ffProbeData.streams[i].tags['BPS']) < 223000)) {
+                            else if ((parseInt(file.ffProbeData.streams[i].bit_rate) > 191000)
+                                && (parseInt(file.ffProbeData.streams[i].bit_rate) < 223000)) {
                                 ffmpegCommandInsert += `-b:a:${audioI} 192k `
                                 response.infoLog += `Convert audio trakt ${file.ffProbeData.streams[i].index} from ${file.ffProbeData.streams[i].codec_name} ${(parseInt(file.ffProbeData.streams[i].bit_rate)) / 1000}k to eac3 192k \n`
                                 convert = true

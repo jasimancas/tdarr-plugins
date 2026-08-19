@@ -1,9 +1,9 @@
 /* eslint-disable no-await-in-loop */
 module.exports.dependencies = ['axios', '@cospired/i18n-iso-languages', 'path'];
 const details = () => ({
-  id: 'Tdarr_Plugin_JADE_keep_native_lang_and_spanish',
+  id: 'Tdarr_Plugin_JASimancas_Keep_Native_And_Spanish_Audio',
   Stage: 'Pre-processing',
-  Name: 'JADE - Remove all audio langs except native and Spanish',
+  Name: 'JASimancas - Remove all audio langs except native and Spanish',
   Type: 'Audio',
   Operation: 'Remove',
   Description: `This plugin will remove all language audio tracks except the 'native'
@@ -11,8 +11,8 @@ const details = () => ({
     'Native' languages are the ones that are listed on imdb. It does an API call to 
     Radarr, Sonarr to check if the movie/series exists and grabs the IMDB id. As a last resort it 
     falls back to the IMDB id in the filename.`,
-  Version: '1.00',
-  //Tags: 'pre-processing,configurable',
+  Version: '2.0',
+  Tags: 'pre-processing,configurable',
 
   Inputs: [
     {
@@ -89,17 +89,7 @@ const details = () => ({
     },
   ],
 });
-const response = {
-  processFile: false,
-  preset: ', -map 0 ',
-  container: '.',
-  handBrakeMode: false,
-  FFmpegMode: true,
-  reQueueAfter: false,
-  infoLog: '',
-};
-
-const processStreams = (result, file, user_langs) => {
+const processStreams = (response, result, file, user_langs) => {
   // eslint-disable-next-line import/no-unresolved
   const languages = require('@cospired/i18n-iso-languages');
   const tracks = {
@@ -162,7 +152,7 @@ const processStreams = (result, file, user_langs) => {
   return tracks;
 };
 
-const tmdbApi = async (filename, api_key, axios) => {
+const tmdbApi = async (response, filename, api_key, axios) => {
   let fileName;
   // If filename begins with tt, it's already an imdb id
   if (filename) {
@@ -228,7 +218,15 @@ const plugin = async (file, librarySettings, inputs, otherArguments) => {
   inputs = lib.loadDefaultValues(inputs, details);
   // eslint-disable-next-line import/no-unresolved
   const axios = require('axios').default;
-  response.container = `.${file.container}`;
+  const response = {
+    processFile: false,
+    preset: ', -map 0 ',
+    container: `.${file.container}`,
+    handBrakeMode: false,
+    FFmpegMode: true,
+    reQueueAfter: false,
+    infoLog: '',
+  };
   let prio = ['radarr', 'sonarr'];
   let radarrResult = null;
   let sonarrResult = null;
@@ -260,7 +258,7 @@ const plugin = async (file, librarySettings, inputs, otherArguments) => {
             response.infoLog += 'Couldn\'t grab ID from Radarr \n';
             imdbId = file.meta.FileName;
           }
-          tmdbResult = await tmdbApi(imdbId, inputs.api_key, axios);
+          tmdbResult = await tmdbApi(response, imdbId, inputs.api_key, axios);
         }
         break;
       case 'sonarr':
@@ -279,13 +277,15 @@ const plugin = async (file, librarySettings, inputs, otherArguments) => {
             response.infoLog += 'Couldn\'t grab ID from Sonarr \n';
             imdbId = file.meta.FileName;
           }
-          tmdbResult = await tmdbApi(imdbId, inputs.api_key, axios);
+          tmdbResult = await tmdbApi(response, imdbId, inputs.api_key, axios);
         }
     }
   }
 
   if (tmdbResult) {
-    const tracks = processStreams(tmdbResult, file, inputs.user_langs ? inputs.user_langs.split(',') : '');
+    const tracks = processStreams(
+      response, tmdbResult, file, inputs.user_langs ? inputs.user_langs.split(',') : '',
+    );
 
     if (tracks.remove.length > 0) {
       if (tracks.keep.length > 0) {
@@ -293,12 +293,15 @@ const plugin = async (file, librarySettings, inputs, otherArguments) => {
         response.processFile = true;
         response.infoLog += '\n';
       } else {
+        response.processFile = false;
         response.infoLog += '☒Cancelling plugin otherwise all audio tracks would be removed. \n';
       }
     } else {
+      response.processFile = false;
       response.infoLog += '☒No audio tracks to be removed. \n';
     }
   } else {
+    response.processFile = false;
     response.infoLog += '☒Couldn\'t find the IMDB id of this file. Skipping. \n';
   }
   return response;

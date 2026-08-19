@@ -1,12 +1,12 @@
 function details() {
     return {
-        id: 'Tdarr_Plugin_JADE_Clean_Metadata',
+        id: 'Tdarr_Plugin_JASimancas_Clean_Metadata',
         Stage: 'Pre-processing',
-        Name: 'JADE - Clean metadata tags',
-        Type: 'video, audio, subtitles',
+        Name: 'JASimancas - Clean metadata tags',
+        Type: 'Any',
         Operation: 'Clean',
         Description: 'This plugin clean metadata like titles, chapters, etc. \n\n',
-        Version: '1.0',
+        Version: '2.0',
         Tags: 'pre-processing,ffmpeg,video,audio,subtitles,metadata,configurable',
         Inputs: [
             // Clean Title Metadata

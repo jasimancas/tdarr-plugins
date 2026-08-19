@@ -1,13 +1,13 @@
 function details() {
     return {
-        id: 'Tdarr_Plugin_JADE_default_audio',
+        id: 'Tdarr_Plugin_JASimancas_Set_Default_Forced_Audio',
         Stage: 'Pre-processing',
-        Name: 'JADE - Set audio Default & Forced',
+        Name: 'JASimancas - Set audio Default & Forced',
         Type: 'Audio',
         Operation: 'Transcode',
         Description: 'This plugin set audio default and forced. \n\n',
-        Version: '1.0',
-        Tags: '',
+        Version: '2.0',
+        Tags: 'pre-processing,ffmpeg,audio only,configurable',
         Inputs: [
             {
               name: "preferred_language",
@@ -28,6 +28,8 @@ function details() {
 }
 
 function plugin(file, librarySettings, inputs) {
+    const lib = require('../methods/lib')();
+    inputs = lib.loadDefaultValues(inputs, details);
     const response = {
         processFile: false,
         preset: '',
@@ -50,14 +52,20 @@ function plugin(file, librarySettings, inputs) {
         return response;
     }
 
-    if (file.mediaInfo.track[0].AudioCount > 1) { //editado
+    if (!lang) {
+        response.infoLog += '☒ preferred_language not set, please configure required options. Skipping this plugin. \n';
+        response.processFile = false;
+        return response;
+    }
+
+    if (file.mediaInfo && file.mediaInfo.track && file.mediaInfo.track[0] && file.mediaInfo.track[0].AudioCount > 1) { //editado
         for (let i = 0; i < file.ffProbeData.streams.length; i++) {
             try {
                 if (file.ffProbeData.streams[i].codec_type.toLowerCase() === 'audio') {
                     if (file.ffProbeData.streams[i].tags.language === lang && (file.ffProbeData.streams[i].disposition.default === 0 || file.ffProbeData.streams[i].disposition.forced === 0)) {
                         response.infoLog += `${file.ffProbeData.streams[i].tags.language} -> default = ${file.ffProbeData.streams[i].disposition.default} | forced = ${file.ffProbeData.streams[i].disposition.forced} \n`;
                         response.infoLog += `Setting ${file.ffProbeData.streams[i].tags.language} default and forced \n`;
-                        ffmpegCommandInsert += `-disposition:a:${audioI} +default+forced \n`;
+                        ffmpegCommandInsert += `-disposition:a:${audioI} +default+forced `;
                         convert = true;
                     }
                     if (file.ffProbeData.streams[i].tags.language !== lang && (file.ffProbeData.streams[i].disposition.default === 1 || file.ffProbeData.streams[i].disposition.forced === 1)) {

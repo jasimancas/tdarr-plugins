@@ -1,13 +1,13 @@
 function details() {
     return {
-        id: 'Tdarr_Plugin_JADE_Audio_to_AC3',
+        id: 'Tdarr_Plugin_JASimancas_Audio_to_AC3',
         Stage: 'Pre-processing',
-        Name: 'JADE - Audio to ac3',
+        Name: 'JASimancas - Audio to ac3',
         Type: 'Audio',
         Operation: 'Transcode',
         Description: 'This plugin convert audios to ac3 \n\n',
-        Version: '1.0',
-        Tags: '',
+        Version: '2.0',
+        Tags: 'pre-processing,ffmpeg,audio only',
     };
 }
 
@@ -40,7 +40,8 @@ function plugin(file, librarySettings, inputs) {
     //Streams de audio
     for (let i = 0; i < file.ffProbeData.streams.length; i++) {
         if (file.ffProbeData.streams[i].codec_type.toLowerCase() === 'audio') {
-            response.infoLog += `Track: ${i} - Index: ${file.ffProbeData.streams[i].index} - Codec: ${file.ffProbeData.streams[i].codec_name} (Channels: ${file.ffProbeData.streams[i].channels}) - Language = ${file.ffProbeData.streams[i].tags.language} \n`;
+            const language = (file.ffProbeData.streams[i].tags && file.ffProbeData.streams[i].tags.language) || 'und';
+            response.infoLog += `Track: ${i} - Index: ${file.ffProbeData.streams[i].index} - Codec: ${file.ffProbeData.streams[i].codec_name} (Channels: ${file.ffProbeData.streams[i].channels}) - Language = ${language} \n`;
             audios += 1;
         }
     }

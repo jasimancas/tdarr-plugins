@@ -1,12 +1,12 @@
 /* eslint no-plusplus: ["error", { "allowForLoopAfterthoughts": true }] */
 const details = () => ({
-  id: 'Tdarr_Plugin_MC93_Migz3CleanAudio',
+  id: 'Tdarr_Plugin_JASimancas_Clean_Audio_Streams',
   Stage: 'Pre-processing',
   Name: 'Migz-Clean audio streams',
   Type: 'Audio',
   Operation: 'Transcode',
   Description: 'This plugin keeps only specified language tracks & can tags tracks with  an unknown language. \n\n',
-  Version: '2.4',
+  Version: '2.0',
   Tags: 'pre-processing,ffmpeg,audio only,configurable',
   Inputs: [{
     name: 'language',
@@ -253,11 +253,11 @@ const plugin = (file, librarySettings, inputs, otherArguments) => {
     }
   }
   // Failsafe to cancel processing if all streams would be removed following this plugin. We don't want no audio.
-  //if (audioStreamsRemoved === audioStreamCount) {
-    //response.infoLog += '☒Cancelling plugin otherwise all audio tracks would be removed. \n';
-    //response.processFile = false;
-    //return response;
-  //}
+  if (audioStreamsRemoved === audioStreamCount) {
+    response.infoLog += '☒Cancelling plugin otherwise all audio tracks would be removed. \n';
+    response.processFile = false;
+    return response;
+  }
 
   // Convert file if convert variable is set to true.
   if (convert === true) {

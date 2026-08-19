@@ -1,12 +1,12 @@
 function details() {
     return {
-        id: 'Tdarr_Plugin_JADE_Remove_Subs',
+        id: 'Tdarr_Plugin_JASimancas_Remove_Subs',
         Stage: 'Pre-processing',
-        Name: 'JADE - Remove Subs',
+        Name: 'JASimancas - Remove Subs',
         Type: 'Subtitle',
         Operation: 'Remove',
         Description: 'This plugin keeps tracks by language and removes tracks by codec. \n\n',
-        Version: '1.0',
+        Version: '2.0',
         Tags: 'subtitles,configurable',
         Inputs: [
             // Keep subtitle by language

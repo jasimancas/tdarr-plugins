@@ -1,13 +1,13 @@
 function details() {
     return {
-        id: 'Tdarr_Plugin_JADE_duplicate_audios',
+        id: 'Tdarr_Plugin_JASimancas_Remove_Duplicate_Audio_EAC3',
         Stage: 'Pre-processing',
-        Name: 'JADE - Remove duplicate audio and keep AC3',
+        Name: 'JASimancas - Remove duplicate audio and keep EAC3',
         Type: 'Audio',
         Operation: 'Remove',
-        Description: 'This plugin keep only SPA AC3 codec if it is possible \n\n',
-        Version: '1.0',
-        Tags: '',
+        Description: 'This plugin keep only SPA EAC3 codec if it is possible \n\n',
+        Version: '2.0',
+        Tags: 'pre-processing,ffmpeg,audio only',
     };
 }
 
@@ -39,7 +39,8 @@ function plugin(file, librarySettings, inputs) {
     //Streams de audio
     for (let i = 0; i < file.ffProbeData.streams.length; i++) {
         if (file.ffProbeData.streams[i].codec_type.toLowerCase() === 'audio') {
-            response.infoLog += `Track: ${i} - Index: ${file.ffProbeData.streams[i].index} - Codec: ${file.ffProbeData.streams[i].codec_name} (Channels: ${file.ffProbeData.streams[i].channels}) - Language = ${file.ffProbeData.streams[i].tags.language} \n`;
+            const language = (file.ffProbeData.streams[i].tags && file.ffProbeData.streams[i].tags.language) || 'und';
+            response.infoLog += `Track: ${i} - Index: ${file.ffProbeData.streams[i].index} - Codec: ${file.ffProbeData.streams[i].codec_name} (Channels: ${file.ffProbeData.streams[i].channels}) - Language = ${language} \n`;
             audios += 1;
         }
     }
@@ -51,7 +52,7 @@ function plugin(file, librarySettings, inputs) {
         for (let j = 0; j < file.ffProbeData.streams.length; j++) {
             try {
                 if (file.ffProbeData.streams[i].codec_type.toLowerCase() === 'audio' && file.ffProbeData.streams[j].codec_type.toLowerCase() === 'audio') {
-                    if (file.ffProbeData.streams[i].codec_name === "ac3" && file.ffProbeData.streams[j].codec_name !== "ac3") {
+                    if (file.ffProbeData.streams[i].codec_name === "eac3" && file.ffProbeData.streams[j].codec_name !== "eac3") {
                         if (file.ffProbeData.streams[i].tags.language === file.ffProbeData.streams[j].tags.language) {
                             response.infoLog += `Deleting: \n`
                             response.infoLog += `Track: ${j} - Index: ${file.ffProbeData.streams[j].index} - Codec: ${file.ffProbeData.streams[j].codec_name} - Language = ${file.ffProbeData.streams[j].tags.language}\n`;
@@ -61,7 +62,8 @@ function plugin(file, librarySettings, inputs) {
                     }
                     if ((file.ffProbeData.streams[i].codec_name === file.ffProbeData.streams[j].codec_name)) {
                         if (file.ffProbeData.streams[i].tags.language === file.ffProbeData.streams[j].tags.language) {
-                            if (file.ffProbeData.streams[i].channels > file.ffProbeData.streams[j].channels) {
+                            if (file.ffProbeData.streams[i].channels > file.ffProbeData.streams[j].channels
+                                || (file.ffProbeData.streams[i].channels === file.ffProbeData.streams[j].channels && i < j)) {
                                 response.infoLog += `Deleting: \n`
                                 response.infoLog += `Track: ${j} - Index: ${file.ffProbeData.streams[j].index} - Codec: ${file.ffProbeData.streams[j].codec_name} (Channels: ${file.ffProbeData.streams[j].channels}) - Language = ${file.ffProbeData.streams[j].tags.language}\n`;
                                 ffmpegCommandInsert += `-map -0:a:${audioJ} `;

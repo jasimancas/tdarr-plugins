@@ -1,12 +1,12 @@
 /* eslint no-plusplus: ["error", { "allowForLoopAfterthoughts": true }] */
 const details = () => ({
-  id: 'Tdarr_Plugin_JASimancas_delete_tags',
+  id: 'Tdarr_Plugin_JASimancas_Delete_MKV_Tags',
   Stage: 'Pre-processing',
   Name: 'JASimancas-Delete MKV tags',
-  Type: 'Metadata',
+  Type: 'Any',
   Operation: 'Transcode',
   Description: 'Delete MKV tags. \n\n',
-  Version: '1.0',
+  Version: '2.0',
   Tags: 'Metadata',
   Inputs:[]
 });
@@ -26,15 +26,13 @@ const plugin = (file, inputs) => {
     infoLog: ""
   }
   var currentfilename = file._id;
-  var strmkvpropeditcommand = 'mkvpropedit --tags all: --chapters ""';
-  strmkvpropeditcommand += ' "' + currentfilename + '"';
-  response.infoLog += "Deletings tags\n";
-  var output = "";
+  response.infoLog += "Deleting tags\n";
   var proc = require("child_process");
   try {
-    output = proc.execSync(strmkvpropeditcommand);
+    proc.execFileSync('mkvpropedit', ['--tags', 'all:', '--chapters', '', currentfilename]);
+    response.infoLog += "mkvpropedit: [OK]\n";
   } catch (err) {
-    output += err;
+    response.infoLog += `mkvpropedit: [ERROR] ${err.message}\n`;
   }
   return response;
 };

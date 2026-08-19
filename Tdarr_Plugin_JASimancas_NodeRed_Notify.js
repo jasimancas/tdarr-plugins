@@ -6,13 +6,13 @@ module.exports.dependencies = [
 
 /* eslint no-plusplus: ["error", { "allowForLoopAfterthoughts": true }] */
 const details = () => ({
-  id: 'Tdarr_Plugin_JADE_nodered',
+  id: 'Tdarr_Plugin_JASimancas_NodeRed_Notify',
   Stage: 'Post-processing',
-  Name: 'JADE - NodeRed WebSocket',
-  Type: 'File',
+  Name: 'JASimancas - NodeRed WebSocket',
+  Type: 'Any',
   Operation: 'Notification',
   Description: 'Connect Tdarr to NodeRed.',
-  Version: '1.0',
+  Version: '2.0',
   Tags: '3rd party,post-processing,configurable',
 
   Inputs: [{
@@ -73,15 +73,22 @@ const plugin = (file, librarySettings, inputs, otherArguments) => {
 
 
   let filepath = '';
-  const response = {};
+  const response = {
+    processFile: false,
+    preset: '',
+    container: `.${file.container}`,
+    handBrakeMode: false,
+    FFmpegMode: false,
+    reQueueAfter: false,
+    infoLog: '',
+  };
   filepath = `${file.file.split('/').slice(0, -1).join('/')}/`;
   filepath = encodeURI(filepath);
 
   // Check if all inputs have been configured. If they haven't then exit plugin.
   if (
     inputs
-    && inputs.nodered_address === ''
-    && inputs.nodered_port === ''
+    && (inputs.nodered_address === '' || inputs.nodered_port === '')
   ) {
     response.infoLog += '☒Plugin options have not been configured, please configure options. Skipping this plugin.  \n';
     response.processFile = false;
@@ -102,7 +109,8 @@ const plugin = (file, librarySettings, inputs, otherArguments) => {
       console.error(error);
     }
   });
-  return undefined;
+  response.infoLog += `☑Notified NodeRed at ${ADDRESS}:${PORT}${SOCKET}. \n`;
+  return response;
 };
 
 module.exports.details = details;

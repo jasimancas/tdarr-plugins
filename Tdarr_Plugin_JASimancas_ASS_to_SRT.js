@@ -2,13 +2,13 @@ const loadDefaultValues = require('../methods/loadDefaultValues');
 /* eslint-disable */
 const details = () => {
   return {
-    id: "Tdarr_Plugin_JADE_ASS_to_SRT",
+    id: "Tdarr_Plugin_JASimancas_ASS_to_SRT",
     Stage: "Pre-processing",
-    Name: "JADE - Convert ASS subs to SRT (text)",
+    Name: "JASimancas - Convert ASS subs to SRT (text)",
     Type: "Subtitle",
     Operation: "Transcode",
     Description: `This plugin transform ASS subs to SRT (text) subs \n\n`,
-    Version: "1.00",
+    Version: "2.0",
     Tags: "ffmpeg,subtitiles",
     Inputs:[],
   };
